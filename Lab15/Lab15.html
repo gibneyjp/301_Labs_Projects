@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Posts </title>
+
+    <style>
+       body {
+          background-color: #f0f2f5;
+          font-family: Helvetica, Arial, sans-serif;
+       }
+
+       form {
+          min-height: 180px;
+       }
+
+       article, form {
+          background-color: #ffffff;
+          border-radius: 8px;
+          box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+          padding: 12px 16px;
+          margin-bottom: 16px;
+          max-width: 680px;
+          margin-left: auto;
+          margin-right: auto;
+       }
+
+       h2 {
+          color: #050505;
+          font-size: 0.9375rem;
+          font-weight: 600;
+          margin: 0 0 4px 0;
+       }
+
+       p {
+          color: #050505;
+          font-size: 0.9375rem;
+          line-height: 1.3333;
+          margin: 8px 0 0 0;
+       }
+    </style>
+</head>
+
+<body>
+<h1> Welcome to my Posts page! </h1>
+
+    <form action="#">
+
+        <label for="userID">Select User:</label>
+        <select id="userID">
+            <option value="">--Please choose an option--</option>
+            <option value="1">User 1</option>
+            <option value="2">User 2</option>
+            <option value="3">User 3</option>
+            <option value="4">User 4</option>
+            <option value="5">User 5</option>
+            <option value="6">User 6</option>
+            <option value="7">User 7</option>
+        </select>
+
+        <button type="button" id="filterBtn">Filter</button>
+
+        <br><br>
+
+        <label for="displayUserID">Enter User ID:</label>
+        <input type="number" id="displayUserID" min="1" max="10">
+
+        <button type="button" id="displayUserBtn">Display User Posts</button>
+
+        <br><br>
+
+        <label for="postID">Enter Post ID:</label>
+        <input type="number" id="postID" min="1" max="100">
+
+        <button type="button" id="findBtn">Find</button>
+
+    </form>
+
+    <script>
+        const site = 'https://jsonplaceholder.typicode.com/posts';
+
+        const getPost = async () => {
+            try {
+                //task 1
+                const response = await fetch(site);
+                const data = await response.json();
+                console.table(data);
+
+                //task 2
+                data.forEach(post => { 
+                    const postElement = document.createElement('article');
+                    postElement.appendChild(document.createElement('h2')).textContent = post.userId;
+                    postElement.appendChild(document.createElement('p')).textContent = post.body;
+                    document.body.appendChild(postElement);
+                });
+
+                //task 3 and 4
+                const filterBtn = document.getElementById('filterBtn');
+                filterBtn.addEventListener('click', () => {
+                    const userID = document.getElementById('userID').value;
+                    console.table(data.filter(post => post.userId == userID));
+                    });
+
+
+                // task 5
+                const displayUsrBtn = document.getElementById('displayUserBtn');
+                displayUsrBtn.addEventListener('click', () => {
+                    document.querySelectorAll('article').forEach((article) => {
+                        article.remove();
+                    });
+                    const displayUserID = document.getElementById('displayUserID').value;
+                    data.filter(post => post.userId == displayUserID).forEach(post => {
+                        const postElement = document.createElement('article');
+                        postElement.appendChild(document.createElement('h2')).textContent = post.userId;
+                        postElement.appendChild(document.createElement('p')).textContent = post.body;
+                        document.body.appendChild(postElement);
+                    });
+                });
+
+                // task 6
+                const findBtn = document.getElementById('findBtn');
+                findBtn.addEventListener('click', () => {
+                    document.querySelectorAll('article').forEach((article) => {
+                        article.remove();
+                    });
+                    const postID = document.getElementById('postID').value;
+                    const post = data.find(post => post.id == postID);
+                    if (post) {
+                        const postElement = document.createElement('article');
+                        postElement.appendChild(document.createElement('h2')).textContent = post.userId;
+                        postElement.appendChild(document.createElement('p')).textContent = post.body;
+                        document.body.appendChild(postElement);
+                    } else {
+                        document.body.appendChild(document.createElement('article')).textContent = 'Post not found. Try agiain';
+                    }
+                });
+            } catch (error) {
+                console.error('Error fetching post:', error);
+            }
+        };
+        getPost(); 
+    </script>
+
+</body>
+</html>
