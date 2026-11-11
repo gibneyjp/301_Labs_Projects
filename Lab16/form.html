@@ -1,0 +1,107 @@
+<!DOCTYPE html> 
+    <html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Password Form</title>
+        <style>
+            #result {
+                display: none;
+            }
+            .invalid {
+                color: red;
+            }
+            .valid {
+                color: green;
+            }
+        </style>
+    </head>
+    <body>
+        <h1>Welcome to my password creator</h1>
+        <form id="myForm">
+            <label for="name">Enter your name:</label>
+            <input type="text" id="name" name="name" placeholder="Your name" required>
+            <br>
+            <label for="email">enter your email:</label>
+            <input type="email" id="email" name="email" placeholder="Your email" required>
+            <br>
+            <label for="password">Enter your password:</label>
+            <input type="password" id="password" name="password" placeholder="Your password" required>
+            <div id="result">
+                <p>Password rules:</p>
+                <ul>
+                    <li id="lengthRule" class="invalid">At least 6 characters</li>
+                    <li id="specialRule" class="invalid">Must include a special character (!@#$...)</li>
+                    <li id="uppercaseRule" class="invalid">Must include an uppercase letter (A-Z)</li>
+                </ul>
+            </div>
+            <br>
+            <input type="submit" value="Submit">
+        </form>
+        <script>
+            const form = document.getElementById("myForm");
+            const password = document.getElementById("password");
+            const result = document.getElementById("result");
+            const lengthRule = document.getElementById("lengthRule");
+            const specialRule = document.getElementById("specialRule");
+            const uppercaseRule = document.getElementById("uppercaseRule");
+
+            form.addEventListener("submit", function(event) {
+                event.preventDefault();
+                window.location.href = "success.html";
+            });
+
+            //displayu dynamic rules for password creation
+            password.addEventListener("input", function() {
+                result.style.display = "block";
+                const passwordValue = password.value;
+                const isValidLength = passwordValue.length >= 6;
+                const hasSpecialChar = /[!@#$%^&*(),.?":{}|<>]/.test(passwordValue);
+                const hasUppercase = /[A-Z]/.test(passwordValue);
+
+                lengthRule.classList.toggle("valid", isValidLength);
+                lengthRule.classList.toggle("invalid", !isValidLength);
+                specialRule.classList.toggle("valid", hasSpecialChar);
+                specialRule.classList.toggle("invalid", !hasSpecialChar);
+                uppercaseRule.classList.toggle("valid", hasUppercase);
+                uppercaseRule.classList.toggle("invalid", !hasUppercase);
+            });
+
+
+
+            // const myNumber = Math.floor(Math.random() * 10) + 1;
+            // const answer = document.getElementById("answer");
+            // const result = document.getElementById("result");
+            // console.log(myNumber);
+
+            // document.getElementById('myForm').addEventListener('submit', (event) => {
+            //     event.preventDefault();
+            //     console.log('Form submitted');
+            // });
+            
+            // answer.addEventListener("input", () => {
+            //     const isCorrect = answer.value == myNumber;
+            //     result.classList.toggle("correct", isCorrect);
+            //     result.classList.toggle("wrong", !isCorrect);
+
+            //     result.textContent = isCorrect?"Correct answer":"Wrong answer, try again!";
+            // });
+            // const isCorrect = answer.value == myNumber;
+            // result.classList.toggle("correct", isCorrect);
+            // result.classList.toggle("wrong", !isCorrect);
+
+            // result.textContent = isCorrect?"Correct answer":"Wrong answer, try again!";
+
+
+            // answer.addEventListener("input", () => {
+            //     if (answer.value == myNumber) {
+            //         result.textContent = "correct!";
+            //         result.classList.add("correct");
+            //     } else {
+            //         result.textContent = "Wrong... try again!";
+            //         result.classList.add("wrong");
+            //     }
+            // });
+        </script>
+    </body>
+    </html>
