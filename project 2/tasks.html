@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personal Task Manager</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            margin: 0;
+            background-color: white;
+            color: black;
+            font-family: Arial, sans-serif;
+            font-size: 16px;
+            line-height: 1.5;
+        }
+        header, footer {
+            background-color: lavender;
+            padding: 20px;
+            text-align: center;
+        }
+        h1,
+        h2 {
+            font-family: Georgia, serif;
+        }
+        header h1 {
+            margin: 0;
+        }
+        main {
+            max-width: 900px;
+            margin: 20px auto;
+            padding: 0 20px;
+        }
+        section {
+            border: 1px solid purple;
+            margin-bottom: 20px;
+            padding: 20px;
+        }
+        label,
+        input,
+        textarea {
+            display: block;
+            width: 100%;
+            margin-bottom: 10px;
+        }
+        input,
+        textarea {
+            padding: 8px;
+            font: inherit;
+        }
+        button {
+            background-color: purple;
+            border: none;
+            color: white;
+            padding: 10px 15px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Personal Task Manager</h1>
+    </header>
+    <main>
+        <section>
+            <h2>Account</h2>
+            <p id="login-message" role="status"></p>
+            <button type="button" id="logout">Log Out</button>
+        </section>
+        <section id="add-task">
+            <h2>Add a Task</h2>
+            <form id="task-form">
+                <label for="title">Task title (required)</label>
+                <input type="text" id="title" maxlength="100" required>
+                <label for="due-date">Due date (optional)</label>
+                <input type="date" id="due-date">
+                <label for="notes">Notes (optional)</label>
+                <textarea id="notes" rows="3" maxlength="1000"></textarea>
+                <button type="submit" id="add">Add Task</button>
+                <button type="reset">Clear Form</button>
+            </form>
+            <p id="message" role="status"></p>
+        </section>
+        <section id="my-tasks">
+            <h2>My Tasks</h2>
+            <p id="summary" role="status"></p>
+            <p><button type="button" id="get">Get Tasks</button></p>
+            <ul id="task-list"></ul>
+        </section>
+    </main>
+    <footer>
+        <p>Personal Task Manager | Jack Gibney | Project 2</p>
+    </footer>
+    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+    <script>
+const firebaseConfig = {
+    "apiKey": "AIzaSyASj5Y3H0NEFouz4u9t1dc1pHZInlK175A",
+    "authDomain": "gibney-task-manager.firebaseapp.com",
+    "projectId": "gibney-task-manager",
+    "storageBucket": "gibney-task-manager.firebasestorage.app",
+    "messagingSenderId": "490905088180",
+    "appId": "1:490905088180:web:8d37342863eb677d20e7e1"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+const auth = firebase.auth();
+
+const loginMessage = document.getElementById("login-message");
+const logout = document.getElementById("logout");
+const taskForm = document.getElementById("task-form");
+const title = document.getElementById("title");
+const dueDate = document.getElementById("due-date");
+const notes = document.getElementById("notes");
+const get = document.getElementById("get");
+const message = document.getElementById("message");
+const taskList = document.getElementById("task-list");
+const summary = document.getElementById("summary");
+
+logout.addEventListener("click", async function() {
+    try {
+        await auth.signOut();
+    } catch (error) {
+        loginMessage.textContent = "Could not log out.";
+        console.error(error);
+    }
+});
+
+auth.onAuthStateChanged(function(user) {
+    if (user === null) {
+        window.location.href = "signin.html";
+        return;
+    }
+    loginMessage.textContent = "Logged in as " + user.email;
+});
+
+taskForm.addEventListener("submit", async function(event) {
+    event.preventDefault();
+    if (title.value.trim() === "") {
+        message.textContent = "Enter a task title.";
+        return;
+    }
+    try {
+        await db.collection("tasks").add({
+            title: title.value.trim(),
+            dueDate: dueDate.value,
+            notes: notes.value.trim(),
+            ownerId: auth.currentUser.uid
+        });
+        taskForm.reset();
+        message.textContent = "Task added.";
+    } catch (error) {
+        message.textContent = "Could not save.";
+    }
+});
+
+get.addEventListener("click", async function() {
+    try {
+        const snapshot = await db.collection("tasks")
+            .where("ownerId", "==", auth.currentUser.uid).get();
+        taskList.textContent = "";
+        snapshot.forEach(function(doc) {
+            const task = doc.data();
+            const item = document.createElement("li");
+            item.textContent = task.title
+                + " | Due: " + (task.dueDate)
+                + " | Notes: " + task.notes;
+            taskList.appendChild(item);
+        });
+        summary.textContent = "Tasks remaining: " + snapshot.size;
+        message.textContent = "";
+    } catch (error) {
+        message.textContent = "Could not load.";
+    }
+});
+    </script>
+</body>
+</html>

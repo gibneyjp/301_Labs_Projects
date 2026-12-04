@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Log In - Personal Task Manager</title>
+    <style>
+        body {
+            margin: 0;
+            background-color: white;
+            color: black;
+            font-family: Arial, sans-serif;
+            font-size: 16px;
+            line-height: 1.5;
+        }
+        header {
+            background-color: lavender;
+            padding: 20px;
+            text-align: center;
+        }
+        h1,
+        h2 {
+            font-family: Georgia, serif;
+        }
+        header h1 {
+            margin: 0;
+        }
+        main {
+            max-width: 500px;
+            margin: 20px auto;
+            padding: 0 20px;
+        }
+        form {
+            border: 1px solid purple;
+            padding: 20px;
+        }
+        label,
+        input {
+            display: block;
+            width: 100%;
+            margin-bottom: 10px;
+        }
+        input {
+            box-sizing: border-box;
+            padding: 8px;
+            font: inherit;
+        }
+        button {
+            background-color: purple;
+            border: none;
+            color: white;
+            padding: 10px 15px;
+            font: inherit;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Personal Task Manager</h1>
+    </header>
+    <main>
+        <form id="login-form">
+            <h2>Log In</h2>
+            <label for="email">Email</label>
+            <input type="email" id="email" autocomplete="username" required>
+            <label for="password">Password</label>
+            <input type="password" id="password" autocomplete="current-password" required>
+            <button type="submit" id="log">Log In</button>
+        </form>
+        <p id="message" role="status"></p>
+    </main>
+    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+    <script>
+const firebaseConfig = {
+    "apiKey": "AIzaSyASj5Y3H0NEFouz4u9t1dc1pHZInlK175A",
+    "authDomain": "gibney-task-manager.firebaseapp.com",
+    "projectId": "gibney-task-manager",
+    "storageBucket": "gibney-task-manager.firebasestorage.app",
+    "messagingSenderId": "490905088180",
+    "appId": "1:490905088180:web:8d37342863eb677d20e7e1"
+};
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+
+const email = document.getElementById("email");
+const password = document.getElementById("password");
+const loginForm = document.getElementById("login-form");
+const message = document.getElementById("message");
+
+loginForm.addEventListener("submit", async function(event) {
+    event.preventDefault();
+    try {
+        await auth.signInWithEmailAndPassword(email.value.trim(), password.value);
+        window.location.href = "tasks.html";
+    } catch (error) {
+        message.textContent = "Login failed. Check your details.";
+        console.error(error);
+    }
+});
+    </script>
+</body>
+</html>
